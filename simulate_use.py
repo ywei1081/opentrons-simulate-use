@@ -33,7 +33,12 @@ def parse_protocol_annotation(handle):
     content = handle.read().decode('utf-8')
     lines = content.splitlines()
     parsed = ast.parse(content, handle.name, mode='exec')
-    *_, func = (obj for obj in parsed.body if isinstance(obj, ast.FunctionDef) and obj.name == 'add_parameters')
+
+    if not (funcs := [obj for obj in parsed.body if isinstance(obj, ast.FunctionDef) and obj.name == 'add_parameters']):
+        return {}, {}
+    func = funcs[-1]  # New function with same name overrides previous, although a good protocol should only have one
+    if len(funcs) > 1:
+        print(f'warning: multiple `add_parameters` found, only last one at line {func.lineno} is considered')
 
     prev_end = func.lineno
     prev_use_val = None
